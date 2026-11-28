@@ -673,6 +673,10 @@ refuses requests from web pages ([access control](./companion/README.md#access-c
     its curly quotes, dashes and € on Node builds that decode that label as
     plain latin-1 (the CLI). A PPTX OLE object (an embedded worksheet, say) is
     marked once instead of twice.
+  - **0.3.5 (November 2026).** Page capture works on amazon.com product
+    pages again: a `<table>` with no rows (empty until script fills it) no
+    longer crashes the HTML conversion. The same fix covers `.html` files that
+    contain an empty table.
 - **M4 — Profiles.** Per-host overrides on the global config: convert PDFs to
   Markdown everywhere, but always pass through on one site, or forward a file
   type to a specific endpoint on another. Same rule shape as global routing,
