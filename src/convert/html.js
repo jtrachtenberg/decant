@@ -105,6 +105,18 @@ export function htmlAnalysis(html) {
     bulletListMarker: "-",
   });
   td.use(gfm);
+  // turndown-plugin-gfm 1.0.2 (unmaintained) calls isHeadingRow(node.rows[0])
+  // in both its `table` rule and its `keep` filter, which throws on a <table>
+  // with no rows ("reading 'parentNode'" of undefined) and fails the whole
+  // conversion. Script-populated layout tables are empty at capture time —
+  // every amazon.com product page has one. Rules added later are checked first,
+  // and all rules before keep filters, so this guard intercepts row-less tables
+  // before either gfm filter runs. Any non-row content inside (a caption, stray
+  // text) is kept as a plain block rather than dropped.
+  td.addRule("decant-rowless-table", {
+    filter: (node) => node.nodeName === "TABLE" && !node.rows?.length,
+    replacement: (content) => (content.trim() ? `\n\n${content}\n\n` : ""),
+  });
   // Non-content elements whose text would otherwise leak into the output.
   td.remove(["script", "style", "noscript", "title", "template"]);
   td.addRule("decant-data-uri-images", {
