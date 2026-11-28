@@ -129,3 +129,18 @@ test("a meta-declared UTF-16 label without a BOM decodes as UTF-8 (B15)", () => 
   const le = new Uint8Array([0xff, 0xfe, ...[..."<p>hi</p>"].flatMap((c) => [c.charCodeAt(0), 0])]);
   assert.match(decodeHtml(le), /<p>hi<\/p>/);
 });
+
+test("a row-less <table> doesn't crash the GFM plugin (amazon.com capture)", () => {
+  // turndown-plugin-gfm reads node.rows[0].parentNode unguarded; an empty
+  // script-populated table failed the whole capture.
+  const r = htmlAnalysis("<p>hello</p><table></table><p>world</p>");
+  assert.equal(r.decision, "convert");
+  assert.match(r.markdown, /hello\s+world/);
+  // Non-row content inside a row-less table is kept, not dropped.
+  const c = htmlAnalysis("<table><caption>Specs</caption></table><p>body</p>");
+  assert.match(c.markdown, /Specs/);
+  assert.match(c.markdown, /body/);
+  // Populated tables still go through the GFM rules.
+  const t = htmlAnalysis("<table></table><table><tr><th>A</th></tr><tr><td>1</td></tr></table>");
+  assert.match(t.markdown, /\| A \|/);
+});
